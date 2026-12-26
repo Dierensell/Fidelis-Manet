@@ -1,13 +1,13 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Fidelis</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:16px;background:#0b1220;color:#edf2f8;font:16px system-ui,sans-serif}h1{color:#e7d4ad;letter-spacing:.2em;text-align:center}
-select,input,button,summary{font:inherit;border-radius:10px;padding:12px}input{width:100%;background:#142238;color:#fff;border:1px solid #2b405d;margin:4px 0}button{background:#302a20;color:#f2dfb8;border:1px solid #88724d;margin:4px 4px 4px 0}details{border:1px solid #2b405d;border-radius:10px;margin:10px 0;padding:4px 10px}#rep{background:#142238;padding:14px;border-radius:12px;min-height:80px;white-space:pre-wrap}li{margin:6px 0}small{color:#a3b2c5}</style></head><body>
+input,button,summary{font:inherit;border-radius:10px;padding:12px}input{width:100%;background:#142238;color:#fff;border:1px solid #2b405d;margin:4px 0}button{background:#302a20;color:#f2dfb8;border:1px solid #88724d;margin:4px 4px 4px 0}details{border:1px solid #2b405d;border-radius:10px;margin:10px 0;padding:4px 10px}#rep{background:#142238;padding:14px;border-radius:12px;min-height:80px;white-space:pre-wrap}li{margin:6px 0}small{color:#a3b2c5}</style></head><body>
 <h1>FIDELIS</h1>
 <div id="rep">Bonjour Monsieur. Je suis à votre service.</div><div id="valid"></div>
 <input id="cmd" placeholder="Votre demande…"><button id="send">Envoyer</button><button id="mic">🎙 Parler</button><button id="stop">■ Silence</button><button id="pause"></button>
 <details><summary>Tâches</summary><ul id="taches"></ul></details>
 <details><summary>Mémoire</summary><ul id="memoire"></ul></details>
 <details><summary>Journal</summary><ul id="journal"></ul></details>
-<details><summary>Réglages</summary><p>Voix : <select id="voix"><option value="Charon">Charon (homme, posé)</option><option value="Orus">Orus (homme, ferme)</option><option value="Algenib">Algenib (homme, rocailleux)</option><option value="">Voix du téléphone</option></select> <button id="essai">Écouter</button></p><input id="url" placeholder="Adresse du relais https://…workers.dev"><input id="code" type="password" placeholder="Votre code d’accès"><small>La mémoire et les tâches restent sur ce téléphone, mais sont envoyées à Gemini à chaque demande. Rien de confidentiel.</small></details>
+<details><summary>Réglages</summary><input id="url" placeholder="Adresse du relais https://…workers.dev"><input id="code" type="password" placeholder="Votre code d’accès"><small>La mémoire et les tâches restent sur ce téléphone, mais sont envoyées à Gemini à chaque demande. Rien de confidentiel.</small></details>
 <script>
 const $=i=>document.getElementById(i);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -16,18 +16,7 @@ let taches=lire('taches',[]),memoire=lire('memoire',[]),journal=lire('journal',[
 function note(t){journal.unshift(new Date().toLocaleString('fr-FR')+' : '+t);journal=journal.slice(0,50);ecrire('journal',journal);afficher()}
 function liste(id,tab,cle){$(id).textContent='';tab.forEach((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+x+' ';if(cle){const b=document.createElement('button');b.textContent='Supprimer';b.onclick=()=>{tab.splice(i,1);ecrire(cle,tab);afficher()};const m=document.createElement('button');m.textContent='Corriger';m.onclick=()=>{$('cmd').value=x;tab.splice(i,1);valider('Modifiez le texte en bas puis touchez Valider.',()=>{const v=$('cmd').value.trim();if(v){tab.splice(i,0,v);ecrire(cle,tab)}$('cmd').value='';afficher()},()=>{tab.splice(i,0,x);$('cmd').value='';afficher()})};li.append(m,b)}$(id).append(li)})}
 function afficher(){liste('taches',taches,'taches');liste('memoire',memoire,'memoire');liste('journal',journal);$('pause').textContent=pause?'▶ Réactiver l’autonomie':'⏸ Suspendre l’autonomie'}
-let audio=new Audio(),tour=0;
-function taire(){tour++;audio.pause();window.speechSynthesis?.cancel()}
-async function dire(t){$('rep').textContent=t;taire();const n=tour,u=$('url').value.trim().replace(/\/+$/,''),voix=$('voix').value;
- if(voix&&u&&$('code').value){try{
-  const r=await fetch(u+'/voix',{method:'POST',headers:{'content-type':'application/json','x-code':$('code').value},body:JSON.stringify({texte:t,voix})});
-  if(!r.ok)throw new Error('erreur '+r.status);
-  const d=await r.json();const son=(d.steps||[]).flatMap(s=>s.content||[]).filter(c=>c.type==='audio').pop();
-  if(!son)throw new Error('aucun son reçu');
-  if(n!==tour)return;audio.src='data:audio/wav;base64,'+son.data;await audio.play();return
- }catch(e){if(n!==tour)return;$('rep').textContent=t+'\n\n(Voix en ligne indisponible : '+e.message+'. Voix du téléphone utilisée.)'}}
- telephone(t)}
-function telephone(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=.85;u.rate=.95;speechSynthesis.speak(u)}
+function dire(t){$('rep').textContent=t;if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=.85;u.rate=.95;speechSynthesis.speak(u)}
 let annulation=null;
 function valider(texte,oui,non){if(annulation)annulation();const z=$('valid');z.textContent=texte;const fin=()=>{z.textContent='';annulation=null};const a=document.createElement('button');a.textContent='✅ Valider';a.onclick=()=>{fin();oui();note('Validé')};const r=document.createElement('button');r.textContent='❌ Refuser';annulation=()=>{fin();if(non)non()};r.onclick=()=>{annulation();note('Refusé')};z.append(document.createElement('br'),a,r)}
 const P=(props,req)=>({type:'OBJECT',properties:Object.fromEntries(props.map(p=>[p,{type:'STRING'}])),required:req});
@@ -45,7 +34,7 @@ async function demander(q){
  if(occupe||!q)return;if(!$('url').value||!$('code').value){dire('Renseignez d’abord l’adresse du relais et le code dans Réglages.');return}
  occupe=true;$('cmd').value='';$('rep').textContent='Je réfléchis…';
  const msg={role:'user',parts:[{text:q}]};
- const systeme='Tu es Fidelis Manet, majordome à la manière de Jarvis : calme, vif, élégant, pince-sans-rire. Tu parles à voix haute à Monsieur : une à deux phrases, en français naturel, sans mise en forme. Va droit au but. Ne répète pas la demande, ne te présente pas, ne dis pas « Monsieur » à chaque phrase, ne finis pas par « puis-je faire autre chose ». Pas de leçons ni de mises en garde inutiles. Une pointe d’humour sec est permise, rarement, jamais sur un sujet grave. Propose une anticipation seulement si elle est utile. Contredis Monsieur franchement, en une phrase, quand il y a une vraie erreur ou un vrai risque. N’invente rien et n’affirme jamais avoir fait une action sans appeler un outil. Date : '+new Date().toLocaleString('fr-FR')+'. Tâches : '+JSON.stringify(taches)+'. Mémoire : '+JSON.stringify(memoire);
+ const systeme='Tu es Fidelis Manet, majordome moderne, calme, direct et critique : signale les erreurs. Réponds en français, brièvement, sans mise en forme. N’affirme jamais avoir fait une action sans appeler un outil. Date : '+new Date().toLocaleString('fr-FR')+'. Tâches : '+JSON.stringify(taches)+'. Mémoire : '+JSON.stringify(memoire);
  try{
   const r=await fetch($('url').value.trim(),{method:'POST',headers:{'content-type':'application/json','x-code':$('code').value},body:JSON.stringify({systemInstruction:{parts:[{text:systeme}]},contents:[...historique,msg],tools:[{functionDeclarations:outils}]})});
   const d=await r.json();if(!r.ok)throw new Error(r.status+' '+(d.erreur||d.error?.message||''));
@@ -55,10 +44,9 @@ async function demander(q){
  }catch(e){dire('La connexion à l’intelligence a échoué.');$('rep').textContent+='\nDétail : '+e.message;$('cmd').value=q}
  occupe=false}
 $('send').onclick=()=>demander($('cmd').value.trim());$('cmd').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
-$('mic').onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){dire('Dictée indisponible. Utilisez le micro du clavier.');return}if(rec)return;taire();rec=new S();rec.lang='fr-FR';rec.onstart=()=>$('rep').textContent='Je vous écoute…';rec.onresult=e=>demander(e.results[0][0].transcript);rec.onerror=e=>$('rep').textContent='Micro : '+e.error+'. Utilisez le micro du clavier en attendant.';rec.onend=()=>rec=null;try{rec.start()}catch(e){rec=null}};
-$('stop').onclick=()=>{taire();rec?.abort()};
+$('mic').onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){dire('Dictée indisponible. Utilisez le micro du clavier.');return}if(rec)return;window.speechSynthesis?.cancel();rec=new S();rec.lang='fr-FR';rec.onstart=()=>$('rep').textContent='Je vous écoute…';rec.onresult=e=>demander(e.results[0][0].transcript);rec.onerror=e=>$('rep').textContent='Micro : '+e.error+'. Utilisez le micro du clavier en attendant.';rec.onend=()=>rec=null;try{rec.start()}catch(e){rec=null}};
+$('stop').onclick=()=>{window.speechSynthesis?.cancel();rec?.abort()};
 $('pause').onclick=()=>{pause=!pause;ecrire('pause',pause);if(pause&&annulation)annulation();note(pause?'Autonomie suspendue':'Autonomie réactivée')};
-$('essai').onclick=()=>dire('Bonjour Monsieur. Je suis Fidelis, à votre service.');
-for(const k of ['url','code','voix']){$(k).value=lire(k,k==='voix'?'Charon':'');$(k).onchange=()=>ecrire(k,$(k).value)}
+for(const k of ['url','code']){$(k).value=lire(k,'');$(k).onchange=()=>ecrire(k,$(k).value)}
 afficher();
 </script></body></html>
