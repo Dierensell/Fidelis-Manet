@@ -1,13 +1,45 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Fidelis</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
-<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:16px;background:#0b1220;color:#edf2f8;font:16px system-ui,sans-serif}h1{color:#e7d4ad;letter-spacing:.2em;text-align:center}
-select,input,button,summary{font:inherit;border-radius:10px;padding:12px}input{width:100%;background:#142238;color:#fff;border:1px solid #2b405d;margin:4px 0}button{background:#302a20;color:#f2dfb8;border:1px solid #88724d;margin:4px 4px 4px 0}details{border:1px solid #2b405d;border-radius:10px;margin:10px 0;padding:4px 10px}#rep{background:#142238;padding:14px;border-radius:12px;min-height:80px;white-space:pre-wrap}li{margin:6px 0}small{color:#a3b2c5}</style></head><body>
-<h1>FIDELIS</h1>
-<div id="rep">Bonjour Monsieur. Je suis à votre service.</div><div id="valid"></div>
-<input id="cmd" placeholder="Votre demande…"><button id="send">Envoyer</button><button id="mic">🎙 Parler</button><button id="stop">■ Silence</button><button id="pause"></button>
+<style>
+:root{color-scheme:dark;--nuit:#101a2c;--salon:#18253c;--laiton:#c9a45c;--ivoire:#efe7d6;--brume:#98a6bd;--trait:#31415e}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:600px;padding:env(safe-area-inset-top,0) 20px 170px;background:var(--nuit);color:var(--ivoire);font:16px/1.5 system-ui,sans-serif}
+h1{font:400 1.6rem Georgia,serif;text-align:center;margin:20px 0 0;color:var(--laiton)}
+#embleme{width:132px;height:132px;margin:22px auto 6px;border-radius:50%;border:1px solid var(--laiton);outline:1px solid var(--trait);outline-offset:8px;display:grid;place-items:center;font:3.6rem Georgia,serif;color:var(--laiton)}
+#etat{text-align:center;color:var(--brume);margin:16px 0}
+body[data-etat="ecoute"] #embleme{background:var(--laiton);color:var(--nuit)}
+body[data-etat="reflexion"] #embleme{border-style:dashed;animation:tour 1.6s ease-in-out infinite alternate}
+body[data-etat="parle"] #embleme{animation:souffle .9s ease-in-out infinite alternate}
+@keyframes souffle{to{box-shadow:0 0 0 14px #c9a45c33}}@keyframes tour{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#embleme{animation:none!important}}
+#rep{font:1.25rem/1.6 Georgia,serif;text-align:center;white-space:pre-wrap;min-height:4em;margin:8px 0 18px}
+#valid:not(:empty){border:1px solid var(--laiton);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center}
+button,select,input,summary{font:inherit}
+button,select{min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid var(--trait);background:var(--salon);color:var(--ivoire);margin:4px}
+input{width:100%;min-height:48px;padding:10px 18px;border-radius:24px;border:1px solid var(--trait);background:var(--salon);color:var(--ivoire)}
+:focus-visible{outline:2px solid var(--laiton);outline-offset:2px}
+details{border-bottom:1px solid var(--trait)}summary{padding:15px 2px;cursor:pointer;font-family:Georgia,serif}
+ul{padding-left:18px}li{margin:8px 0}small{color:var(--brume)}
+#pause{display:block;margin:18px auto}
+#barre{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--nuit);border-top:1px solid var(--trait)}
+.ligne{display:flex;gap:4px;align-items:center}.ligne+.ligne{margin-top:8px;justify-content:center}
+#mic{flex:1;background:var(--laiton);border-color:var(--laiton);color:var(--nuit);font-weight:600}
+#scene{position:relative;margin:0 -20px 12px}
+#scene img{display:block;width:100%;aspect-ratio:500/760;object-fit:cover}
+#scene h1{position:absolute;top:12px;left:12px;margin:0;width:6em;font:italic 1.3rem/1.1 Georgia,serif;text-align:left;text-shadow:0 1px 4px #000}
+#heure{position:absolute;top:12px;right:12px;padding:4px 10px;border:1px solid var(--laiton);border-radius:12px;background:#100c0acc}
+#bulle{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border:1px solid var(--laiton);border-radius:16px;background:#14100de6;max-height:38%;overflow:auto}
+#bulle #etat{margin:0;font-size:.85rem;text-align:left;color:var(--laiton)}#bulle #rep{margin:4px 0 0;min-height:0;font-size:1.05rem;text-align:left}
+body[data-etat="ecoute"] #bulle,body[data-etat="parle"] #bulle{box-shadow:0 0 16px #c9a45c99}
+:root{--nuit:#14100d;--salon:#231b15;--trait:#4a3a28}
+</style></head><body>
+<div id="scene"><img src="scene.jpg" alt="Fidelis, main sur le cœur, dans un salon au coin du feu"><h1>Fidelis Manet</h1><div id="heure"></div><div id="bulle"><div id="etat" role="status">À votre service</div><div id="rep">Bonsoir, Monsieur.</div></div></div>
+<div id="valid"></div>
 <details><summary>Tâches</summary><ul id="taches"></ul></details>
 <details><summary>Mémoire</summary><ul id="memoire"></ul></details>
 <details><summary>Journal</summary><ul id="journal"></ul></details>
-<details><summary>Réglages</summary><p>Voix : <select id="voix"><option value="Charon">Charon (homme, posé)</option><option value="Orus">Orus (homme, ferme)</option><option value="Algenib">Algenib (homme, rocailleux)</option><option value="">Voix du téléphone</option></select> <button id="essai">Écouter</button></p><input id="url" placeholder="Adresse du relais https://…workers.dev"><input id="code" type="password" placeholder="Votre code d’accès"><small>La mémoire et les tâches restent sur ce téléphone, mais sont envoyées à Gemini à chaque demande. Rien de confidentiel.</small></details>
+<details><summary>Réglages</summary><p>Voix : <select id="voix"><option value="Charon">Charon (posé)</option><option value="Orus">Orus (ferme)</option><option value="Algenib">Algenib (rocailleux)</option><option value="">Voix du téléphone</option></select> <button id="essai">Écouter</button></p><input id="url" placeholder="Adresse du relais" aria-label="Adresse du relais"><p><input id="code" type="password" placeholder="Votre code d’accès" aria-label="Code d’accès"></p><small>La mémoire et les tâches sont envoyées à Gemini à chaque demande. N’y mettez rien de confidentiel.</small></details>
+<button id="pause"></button>
+<div id="barre"><div class="ligne"><input id="cmd" placeholder="Votre demande" aria-label="Votre demande"><button id="send">Envoyer</button></div><div class="ligne"><button id="mic">Parler</button><button id="stop">Silence</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -60,5 +92,6 @@ $('stop').onclick=()=>{taire();rec?.abort()};
 $('pause').onclick=()=>{pause=!pause;ecrire('pause',pause);if(pause&&annulation)annulation();note(pause?'Autonomie suspendue':'Autonomie réactivée')};
 $('essai').onclick=()=>dire('Bonjour Monsieur. Je suis Fidelis, à votre service.');
 for(const k of ['url','code','voix']){$(k).value=lire(k,k==='voix'?'Charon':'');$(k).onchange=()=>ecrire(k,$(k).value)}
+setInterval(()=>{$('heure').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});const t=$('rep').textContent;const e=t.startsWith('Je vous écoute')?'ecoute':t.startsWith('Je réfléchis')?'reflexion':(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking?'parle':'repos';document.body.dataset.etat=e;$('etat').textContent={ecoute:'Je vous écoute',reflexion:'Un instant',parle:'Je vous réponds',repos:pause?'Autonomie suspendue':'À votre service'}[e]},200);
 afficher();
 </script></body></html>
