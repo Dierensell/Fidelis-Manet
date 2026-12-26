@@ -31,8 +31,11 @@ ul{padding-left:18px}li{margin:8px 0}small{color:var(--brume)}
 #bulle #etat{margin:0;font-size:.85rem;text-align:left;color:var(--laiton)}#bulle #rep{margin:4px 0 0;min-height:0;font-size:1.05rem;text-align:left}
 body[data-etat="ecoute"] #bulle,body[data-etat="parle"] #bulle{box-shadow:0 0 16px #c9a45c99}
 :root{--nuit:#14100d;--salon:#231b15;--trait:#4a3a28}
+#pose{width:100%;aspect-ratio:254/381;background:url(poses.jpg) 0 0/400% 400% no-repeat}
+#gestes{display:flex;overflow-x:auto;margin-bottom:8px}#gestes button{flex:none}
 </style></head><body>
-<div id="scene"><img src="scene.jpg" alt="Fidelis, main sur le cœur, dans un salon au coin du feu"><h1>Fidelis Manet</h1><div id="heure"></div><div id="bulle"><div id="etat" role="status">À votre service</div><div id="rep">Bonsoir, Monsieur.</div></div></div>
+<div id="scene"><div id="pose" role="img" aria-label="Fidelis, votre majordome"></div><h1>Fidelis Manet</h1><div id="heure"></div><div id="bulle"><div id="etat" role="status">À votre service</div><div id="rep">Bonsoir, Monsieur.</div></div></div>
+<div id="gestes"></div>
 <div id="valid"></div>
 <details><summary>Tâches</summary><ul id="taches"></ul></details>
 <details><summary>Mémoire</summary><ul id="memoire"></ul></details>
@@ -93,5 +96,21 @@ $('pause').onclick=()=>{pause=!pause;ecrire('pause',pause);if(pause&&annulation)
 $('essai').onclick=()=>dire('Bonjour Monsieur. Je suis Fidelis, à votre service.');
 for(const k of ['url','code','voix']){$(k).value=lire(k,k==='voix'?'Charon':'');$(k).onchange=()=>ecrire(k,$(k).value)}
 setInterval(()=>{$('heure').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});const t=$('rep').textContent;const e=t.startsWith('Je vous écoute')?'ecoute':t.startsWith('Je réfléchis')?'reflexion':(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking?'parle':'repos';document.body.dataset.etat=e;$('etat').textContent={ecoute:'Je vous écoute',reflexion:'Un instant',parle:'Je vous réponds',repos:pause?'Autonomie suspendue':'À votre service'}[e]},200);
+const GESTES={Saluer:15,Courbette:1,Présenter:2,Apporter:4,Consulter:12,Réfléchir:3,Patienter:0,Montre:5,Rire:7,Chut:11};
+let force=null,jusqua=0,avant='';
+function montrer(n){$('pose').style.backgroundPosition=(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%'}
+for(const [nom,n] of Object.entries(GESTES)){const b=document.createElement('button');b.textContent=nom;b.onclick=()=>{force=n;jusqua=Date.now()+4000;$('scene').scrollIntoView({behavior:'smooth'})};$('gestes').append(b)}
+force=1;jusqua=Date.now()+2500;
+setInterval(()=>{const e=document.body.dataset.etat,t=$('rep').textContent,now=Date.now();
+ if(t!==avant){avant=t;jusqua=0}
+ let n=0;
+ if(now<jusqua)n=force;
+ else if($('valid').textContent)n=4;
+ else if(e==='ecoute')n=14;
+ else if(e==='reflexion')n=3;
+ else if(/a échoué|Micro :|indisponible\. Utilisez/.test(t))n=13;
+ else if(pause)n=11;
+ else if(e==='parle')n=/^Tâche ajoutée/.test(t)?12:/déconseille|risque/i.test(t)?6:/Il est \d/.test(t)?5:/^(Bonjour|Bonsoir|Navré)/.test(t)?15:(Math.floor(now/2500)%2?9:2);
+ montrer(n)},200);
 afficher();
 </script></body></html>
