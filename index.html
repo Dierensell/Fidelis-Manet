@@ -1,61 +1,39 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Fidelis</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--nuit:#101a2c;--salon:#18253c;--laiton:#c9a45c;--ivoire:#efe7d6;--brume:#98a6bd;--trait:#31415e}
+:root{color-scheme:dark;--or:#d8b46a;--verre:#140f0bd9;--ivoire:#f3ecdd;--trait:#d8b46a66}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:600px;padding:env(safe-area-inset-top,0) 20px 170px;background:var(--nuit);color:var(--ivoire);font:16px/1.5 system-ui,sans-serif}
-h1{font:400 1.6rem Georgia,serif;text-align:center;margin:20px 0 0;color:var(--laiton)}
-#embleme{width:132px;height:132px;margin:22px auto 6px;border-radius:50%;border:1px solid var(--laiton);outline:1px solid var(--trait);outline-offset:8px;display:grid;place-items:center;font:3.6rem Georgia,serif;color:var(--laiton)}
-#etat{text-align:center;color:var(--brume);margin:16px 0}
-body[data-etat="ecoute"] #embleme{background:var(--laiton);color:var(--nuit)}
-body[data-etat="reflexion"] #embleme{border-style:dashed;animation:tour 1.6s ease-in-out infinite alternate}
-body[data-etat="parle"] #embleme{animation:souffle .9s ease-in-out infinite alternate}
-@keyframes souffle{to{box-shadow:0 0 0 14px #c9a45c33}}@keyframes tour{to{opacity:.45}}
-@media (prefers-reduced-motion:reduce){#embleme{animation:none!important}}
-#rep{font:1.25rem/1.6 Georgia,serif;text-align:center;white-space:pre-wrap;min-height:4em;margin:8px 0 18px}
-#valid:not(:empty){border:1px solid var(--laiton);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center}
-button,select,input,summary{font:inherit}
-button,select{min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid var(--trait);background:var(--salon);color:var(--ivoire);margin:4px}
-input{width:100%;min-height:48px;padding:10px 18px;border-radius:24px;border:1px solid var(--trait);background:var(--salon);color:var(--ivoire)}
-:focus-visible{outline:2px solid var(--laiton);outline-offset:2px}
-details{border-bottom:1px solid var(--trait)}summary{padding:15px 2px;cursor:pointer;font-family:Georgia,serif}
-ul{padding-left:18px}li{margin:8px 0}small{color:var(--brume)}
-#pause{display:block;margin:18px auto}
-#barre{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--nuit);border-top:1px solid var(--trait)}
-.ligne{display:flex;gap:4px;align-items:center}.ligne+.ligne{margin-top:8px;justify-content:center}
-#mic{flex:1;background:var(--laiton);border-color:var(--laiton);color:var(--nuit);font-weight:600}
-#scene{position:relative;margin:0 -20px 12px}
-#scene img{display:block;width:100%;aspect-ratio:500/760;object-fit:cover}
-#scene h1{position:absolute;top:12px;left:12px;margin:0;width:6em;font:italic 1.3rem/1.1 Georgia,serif;text-align:left;text-shadow:0 1px 4px #000}
-#heure{position:absolute;top:12px;right:12px;padding:4px 10px;border:1px solid var(--laiton);border-radius:12px;background:#100c0acc}
-#bulle{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border:1px solid var(--laiton);border-radius:16px;background:#14100de6;max-height:38%;overflow:auto}
-#bulle #etat{margin:0;font-size:.85rem;text-align:left;color:var(--laiton)}#bulle #rep{margin:4px 0 0;min-height:0;font-size:1.05rem;text-align:left}
-body[data-etat="ecoute"] #bulle,body[data-etat="parle"] #bulle{box-shadow:0 0 16px #c9a45c99}
-:root{--nuit:#14100d;--salon:#231b15;--trait:#4a3a28}
-#pose{width:100%;aspect-ratio:254/381;background:url(poses.jpg) 0 0/400% 400% no-repeat}
-#gestes{display:flex;overflow-x:auto;margin-bottom:8px}#gestes button{flex:none}
-#cadre{position:relative;overflow:hidden}
-#vivant{position:absolute;inset:0;transition:opacity .7s;transform-origin:50% 100%;animation:respire 4.6s ease-in-out infinite alternate}
-#vivant img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cligne{opacity:0;animation:cligne 5.3s infinite}
-body[data-etat="parle"] #vivant{animation:parole 1.7s ease-in-out infinite alternate}
-@keyframes respire{to{transform:scale(1.018)}}
-@keyframes parole{from{transform:scale(1.008) rotate(-.25deg)}to{transform:scale(1.022) rotate(.25deg)}}
-@keyframes cligne{0%,42%,45%,93%,96%,100%{opacity:0}43%,44%,94%,95%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#vivant,#cligne{animation:none!important}}
-#vivant,body[data-etat="parle"] #vivant{animation:none}
-#vivant video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .5s}
-#v-parle{opacity:0}
-body[data-etat="parle"] #v-parle,body[data-etat="ecoute"] #v-parle{opacity:1}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a08;color:var(--ivoire);font:16px/1.45 system-ui,sans-serif}
+#scene{position:fixed;inset:0;max-width:600px;margin:auto}
+#scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:opacity .5s}
+#v-parle{opacity:0}body[data-etat="parle"] #v-parle{opacity:1}
+#haut{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:start;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 30px;background:linear-gradient(#000a,#0000)}
+h1{margin:0;font:italic 1.5rem/1.1 Georgia,serif;color:var(--or)}#etat{font-size:.85rem}
+#heure{text-align:right;font:1.5rem Georgia,serif}#heure small{display:block;font:.75rem system-ui,sans-serif}
+#bas{position:absolute;left:0;right:0;bottom:0;padding:40px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000c 35%)}
+#bulle,#valid:not(:empty){border:1px solid var(--trait);border-radius:18px;background:var(--verre);padding:11px 15px;margin-bottom:10px}
+#rep{max-height:22vh;overflow:auto;white-space:pre-wrap;font:1.05rem/1.5 Georgia,serif}
+button,select,input,summary{font:inherit;color:var(--ivoire)}
+button,select,input{min-height:46px;border-radius:23px;border:1px solid var(--trait);background:var(--verre);padding:8px 16px}
+button{margin:3px}select{margin:3px}input{width:100%}
+:focus-visible{outline:2px solid var(--or)}
+#commandes{display:flex;justify-content:space-between;align-items:center}
+#commandes>button{width:64px;height:64px;border-radius:50%;padding:0;font-size:1.4rem}
+#commandes #mic{width:86px;height:86px;font-size:2.2rem;border:2px solid var(--or);box-shadow:0 0 22px #d8b46a66}
+body[data-etat="ecoute"] #mic{background:var(--or)}
+#saisie{display:flex;margin-bottom:8px}#saisie[hidden],#menu[hidden]{display:none}
+#menu{position:fixed;inset:0;max-width:600px;margin:auto;background:#120e0bf5;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px}
+summary{padding:15px 2px;border-bottom:1px solid var(--trait);font-family:Georgia,serif}ul{padding-left:18px}
 </style></head><body>
-<div id="scene"><div id="cadre"><div id="pose" role="img" aria-label="Fidelis, votre majordome"></div><div id="vivant" aria-hidden="true"><video id="v-repos" src="repos.mp4" muted autoplay loop playsinline preload="auto" poster="vivant.jpg"></video><video id="v-parle" src="parle.mp4" muted autoplay loop playsinline preload="auto"></video></div></div><h1>Fidelis Manet</h1><div id="heure"></div><div id="bulle"><div id="etat" role="status">À votre service</div><div id="rep">Bonsoir, Monsieur.</div></div></div>
-<div id="gestes"></div>
-<div id="valid"></div>
-<details><summary>Tâches</summary><ul id="taches"></ul></details>
+<div id="scene"><video id="v-repos" src="repos.mp4" poster="vivant.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video><video id="v-parle" src="bouche.mp4" poster="vivant.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+<div id="haut"><div><h1>Fidelis Manet</h1><div id="etat" role="status">À votre service</div></div><div id="heure"></div></div>
+<div id="bas"><div id="valid"></div><div id="bulle"><div id="rep">Bonsoir, Monsieur.</div></div>
+<div id="saisie" hidden><input id="cmd" placeholder="Votre demande" aria-label="Votre demande"><button id="send">Envoyer</button></div>
+<div id="commandes"><button id="ouvrir" aria-label="Menu">☰</button><button id="clavier" aria-label="Écrire">⌨</button><button id="mic" aria-label="Parler">🎙</button><button id="stop" aria-label="Silence">■</button><button id="pause"></button></div></div></div>
+<div id="menu" hidden><button id="fermer">Fermer</button>
+<details open><summary>Tâches</summary><ul id="taches"></ul></details>
 <details><summary>Mémoire</summary><ul id="memoire"></ul></details>
 <details><summary>Journal</summary><ul id="journal"></ul></details>
-<details><summary>Réglages</summary><p>Voix : <select id="voix"><option value="Charon">Charon (posé)</option><option value="Orus">Orus (ferme)</option><option value="Algenib">Algenib (rocailleux)</option><option value="">Voix du téléphone</option></select> <button id="essai">Écouter</button></p><input id="url" placeholder="Adresse du relais" aria-label="Adresse du relais"><p><input id="code" type="password" placeholder="Votre code d’accès" aria-label="Code d’accès"></p><small>La mémoire et les tâches sont envoyées à Gemini à chaque demande. N’y mettez rien de confidentiel.</small></details>
-<button id="pause"></button>
-<div id="barre"><div class="ligne"><input id="cmd" placeholder="Votre demande" aria-label="Votre demande"><button id="send">Envoyer</button></div><div class="ligne"><button id="mic">Parler</button><button id="stop">Silence</button></div></div>
+<details><summary>Réglages</summary><p>Voix : <select id="voix"><option value="Charon">Charon (posé)</option><option value="Orus">Orus (ferme)</option><option value="Algenib">Algenib (rocailleux)</option><option value="">Voix du téléphone</option></select><button id="essai">Écouter</button></p><input id="url" placeholder="Adresse du relais" aria-label="Adresse du relais"><p><input id="code" type="password" placeholder="Votre code d’accès" aria-label="Code d’accès"></p><small>La mémoire et les tâches sont envoyées à Gemini à chaque demande. Rien de confidentiel.</small></details></div>
 <script>
 const $=i=>document.getElementById(i);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -63,7 +41,7 @@ const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){dire
 let taches=lire('taches',[]),memoire=lire('memoire',[]),journal=lire('journal',[]),pause=lire('pause',false),historique=[],occupe=false,rec=null;
 function note(t){journal.unshift(new Date().toLocaleString('fr-FR')+' : '+t);journal=journal.slice(0,50);ecrire('journal',journal);afficher()}
 function liste(id,tab,cle){$(id).textContent='';tab.forEach((x,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+x+' ';if(cle){const b=document.createElement('button');b.textContent='Supprimer';b.onclick=()=>{tab.splice(i,1);ecrire(cle,tab);afficher()};const m=document.createElement('button');m.textContent='Corriger';m.onclick=()=>{$('cmd').value=x;tab.splice(i,1);valider('Modifiez le texte en bas puis touchez Valider.',()=>{const v=$('cmd').value.trim();if(v){tab.splice(i,0,v);ecrire(cle,tab)}$('cmd').value='';afficher()},()=>{tab.splice(i,0,x);$('cmd').value='';afficher()})};li.append(m,b)}$(id).append(li)})}
-function afficher(){liste('taches',taches,'taches');liste('memoire',memoire,'memoire');liste('journal',journal);$('pause').textContent=pause?'▶ Réactiver l’autonomie':'⏸ Suspendre l’autonomie'}
+function afficher(){liste('taches',taches,'taches');liste('memoire',memoire,'memoire');liste('journal',journal);$('pause').textContent=pause?'▶':'⏸';$('pause').setAttribute('aria-label',pause?'Réactiver l’autonomie':'Suspendre l’autonomie')}
 let audio=new Audio(),tour=0;
 function taire(){tour++;audio.pause();window.speechSynthesis?.cancel()}
 async function dire(t){$('rep').textContent=t;taire();const n=tour,u=$('url').value.trim().replace(/\/+$/,''),voix=$('voix').value;
@@ -108,22 +86,9 @@ $('stop').onclick=()=>{taire();rec?.abort()};
 $('pause').onclick=()=>{pause=!pause;ecrire('pause',pause);if(pause&&annulation)annulation();note(pause?'Autonomie suspendue':'Autonomie réactivée')};
 $('essai').onclick=()=>dire('Bonjour Monsieur. Je suis Fidelis, à votre service.');
 for(const k of ['url','code','voix']){$(k).value=lire(k,k==='voix'?'Charon':'');$(k).onchange=()=>ecrire(k,$(k).value)}
-setInterval(()=>{$('heure').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});const t=$('rep').textContent;const e=t.startsWith('Je vous écoute')?'ecoute':t.startsWith('Je réfléchis')?'reflexion':(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking?'parle':'repos';document.body.dataset.etat=e;$('etat').textContent={ecoute:'Je vous écoute',reflexion:'Un instant',parle:'Je vous réponds',repos:pause?'Autonomie suspendue':'À votre service'}[e]},200);
-const GESTES={Saluer:15,Courbette:1,Présenter:2,Apporter:4,Consulter:12,Réfléchir:3,Patienter:0,Montre:5,Rire:7,Chut:11};
-let force=null,jusqua=0,avant='';
-function montrer(n){$('vivant').style.opacity=n===0?1:0;if(n===0){for(const v of document.querySelectorAll('#vivant video'))if(v.paused)v.play().catch(()=>{});return}$('pose').style.backgroundPosition=(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%'}
-for(const [nom,n] of Object.entries(GESTES)){const b=document.createElement('button');b.textContent=nom;b.onclick=()=>{force=n;jusqua=Date.now()+4000;$('scene').scrollIntoView({behavior:'smooth'})};$('gestes').append(b)}
-force=1;jusqua=Date.now()+2500;
-setInterval(()=>{const e=document.body.dataset.etat,t=$('rep').textContent,now=Date.now();
- if(t!==avant){avant=t;jusqua=0}
- let n=0;
- if(now<jusqua)n=force;
- else if($('valid').textContent)n=4;
- else if(e==='ecoute')n=0;
- else if(e==='reflexion')n=3;
- else if(/a échoué|Micro :|indisponible\. Utilisez/.test(t))n=13;
- else if(pause)n=11;
- else if(e==='parle')n=/^Tâche ajoutée/.test(t)?12:/déconseille|risque/i.test(t)?6:/Il est \d/.test(t)?5:/^(Bonjour|Bonsoir|Navré)/.test(t)?15:0;
- montrer(n)},200);
+setInterval(()=>{const d=new Date();$('heure').innerHTML=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'<small>'+d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+'</small>';const t=$('rep').textContent;const e=t.startsWith('Je vous écoute')?'ecoute':t.startsWith('Je réfléchis')?'reflexion':(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking?'parle':'repos';document.body.dataset.etat=e;$('etat').textContent={ecoute:'Je vous écoute',reflexion:'Un instant',parle:'Je vous réponds',repos:pause?'Autonomie suspendue':'À votre service'}[e]},200);
+$('ouvrir').onclick=()=>$('menu').hidden=false;$('fermer').onclick=()=>$('menu').hidden=true;
+$('clavier').onclick=()=>{$('saisie').hidden=!$('saisie').hidden;if(!$('saisie').hidden)$('cmd').focus()};
+document.addEventListener('pointerdown',()=>{for(const v of document.querySelectorAll('video'))if(v.paused)v.play().catch(()=>{})});
 afficher();
 </script></body></html>
