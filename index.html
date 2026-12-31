@@ -41,9 +41,11 @@ summary{padding:15px 2px;border-bottom:1px solid var(--trait);font-family:Georgi
 #portrait{transform-origin:50% 20%}
 @keyframes dame{from{transform:scale(1.14)}to{transform:scale(1.155)}}
 #scene video#v-reunion{animation:none;transform:none;object-fit:contain;object-position:center;background:#17110c}
+#salma-scene{position:absolute;inset:0;background:#17110c;transform:scale(1.14);transform-origin:50% 20%}#salma-scene[hidden]{display:none}
+#scene #salma-scene video{opacity:0;transition:opacity .45s}#scene #salma-scene video.actif{opacity:1}
 </style></head><body>
 <div id="scene"><video id="v-repos" src="repos.mp4" poster="vivant.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video><video id="v-parle" src="bouche.mp4" poster="vivant.jpg" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
-<button id="ouvrir" aria-label="Menu">⋯</button><img id="portrait" alt="" hidden><video id="v-amara" class="dame" src="amara.mp4" poster="amara.jpg" muted loop playsinline preload="auto" hidden aria-hidden="true"></video><video id="v-salma" class="dame" src="salma.mp4" poster="salma.jpg" muted loop playsinline preload="auto" hidden aria-hidden="true"></video><video id="v-reunion" src="salle.mp4" poster="reunion.jpg" muted playsinline preload="auto" hidden aria-hidden="true"></video><div id="haut" hidden><div><h1>Fidelis Manet</h1><div id="etat" role="status">À votre service</div></div><div id="heure"></div></div>
+<button id="ouvrir" aria-label="Menu">⋯</button><img id="portrait" alt="" hidden><video id="v-amara" class="dame" src="amara.mp4" poster="amara.jpg" muted loop playsinline preload="auto" hidden aria-hidden="true"></video><div id="salma-scene" hidden><video id="s-repos" src="s-repos.mp4" muted playsinline preload="auto" aria-hidden="true" loop poster="s-repos.jpg"></video><video id="s-reflexion" src="s-reflexion.mp4" muted playsinline preload="auto" aria-hidden="true" loop></video><video id="s-ecoute" src="s-ecoute.mp4" muted playsinline preload="auto" aria-hidden="true"></video><video id="s-desaccord" src="s-desaccord.mp4" muted playsinline preload="auto" aria-hidden="true"></video><video id="v-salma" src="s-parle.mp4" muted playsinline preload="auto" aria-hidden="true" loop></video></div><video id="v-reunion" src="salle.mp4" poster="reunion.jpg" muted playsinline preload="auto" hidden aria-hidden="true"></video><div id="haut" hidden><div><h1>Fidelis Manet</h1><div id="etat" role="status">À votre service</div></div><div id="heure"></div></div>
 <div id="bas"><div id="valid"></div><div id="bulle"><small id="nom">Fidelis</small><div id="rep"></div></div>
 <div id="saisie" hidden><input id="cmd" placeholder="Votre demande" aria-label="Votre demande"><button id="send">Envoyer</button></div>
 </div></div>
@@ -72,7 +74,7 @@ const COMMUN=' Parle en français, une à trois phrases lues à voix haute, sans
 let agent='fidelis',voixDe='fidelis',suivant=null,commune=lire('commune',[]),carnet=lire('carnet_fidelis',[]),fils={};
 for(const a of ['fidelis','amara','zuri','salon'])fils[a]=lire('fil_'+a,[]);
 function montrer(a){voixDe=a;const p=$('portrait');p.hidden=a==='fidelis'||a==='salon';if(!p.hidden)p.src=(a==='zuri'?'salma':a)+'.jpg';$('nom').textContent=AGENTS[a].nom;
- $('v-reunion').hidden=agent!=='salon';$('v-amara').hidden=agent==='salon'||a!=='amara';$('v-salma').hidden=agent==='salon'||a!=='zuri'}
+ $('v-reunion').hidden=agent!=='salon';$('v-amara').hidden=agent==='salon'||a!=='amara';$('salma-scene').hidden=agent==='salon'||a!=='zuri'}
 setInterval(()=>{const parle=(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking;
  for(const d of document.querySelectorAll('video.dame')){
   if(!d.hidden&&parle){if(d.paused)d.play().catch(()=>{})}else if(!d.paused){d.pause();d.currentTime=0}}},200);
@@ -176,7 +178,7 @@ for(const k of ['url','code','voix']){$(k).value=lire(k,k==='voix'?'Charon':'');
 setInterval(()=>{const d=new Date();$('heure').innerHTML=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'<small>'+d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+'</small>';const t=$('rep').textContent;const e=t.startsWith('Je vous écoute')?'ecoute':t.startsWith('Je réfléchis')?'reflexion':(!audio.paused&&!audio.ended)||window.speechSynthesis?.speaking?'parle':'repos';document.body.dataset.etat=e;$('etat').textContent={ecoute:'Je vous écoute',reflexion:'Un instant',parle:'Je vous réponds',repos:pause?'Autonomie suspendue':'À votre service'}[e]},200);
 $('ouvrir').onclick=()=>$('menu').hidden=false;$('fermer').onclick=()=>$('menu').hidden=true;
 $('clavier').onclick=()=>{$('saisie').hidden=!$('saisie').hidden;if(!$('saisie').hidden)$('cmd').focus()};
-document.addEventListener('pointerdown',()=>{for(const v of document.querySelectorAll('video:not(.dame):not(#v-reunion)'))if(v.paused)v.play().catch(()=>{})});
+document.addEventListener('pointerdown',()=>{for(const v of document.querySelectorAll('video:not(.dame):not(#v-reunion):not(#salma-scene video)'))if(v.paused)v.play().catch(()=>{})});
 $('mic').addEventListener('click',()=>$('menu').hidden=true);
 $('clavier').addEventListener('click',()=>$('menu').hidden=true);
 for(const v of document.querySelectorAll('#scene video,#portrait'))v.onclick=()=>{if(document.body.dataset.etat==='parle')taire();else $('mic').click()};
@@ -192,5 +194,16 @@ $('entrer').onclick=()=>{const p=$('porte'),v=$('v-entree');$('entrer').hidden=t
  v.style.opacity=1;v.onended=fermer;v.play().then(()=>{accueil();setTimeout(fermer,10000)}).catch(()=>{fermer();accueil()})};
 for(const b of document.querySelectorAll('#maison button')){b.setAttribute('aria-pressed',b.dataset.a===agent);b.onclick=()=>choisir(b.dataset.a)}
 $('oublier').onclick=()=>{historique=[];fils[agent]=[];ecrire('fil_'+agent,[]);$('menu').hidden=true;dire('Notre conversation est effacée.')};
+let poseSalma='',avantEtat='',desaccordJusqua=0,contre=false;
+setInterval(()=>{const s=$('salma-scene');if(s.hidden){poseSalma='';contre=false;return}
+ const e=document.body.dataset.etat,now=Date.now();
+ if(e==='parle'&&/déconseille|pas d.accord|je ne partage pas|mauvaise idée|c.est une erreur|risqu/i.test($('rep').textContent))contre=true;
+ if(avantEtat==='parle'&&e==='repos'&&contre){contre=false;desaccordJusqua=now+8000}
+ if(e==='ecoute'||e==='reflexion'){contre=false;desaccordJusqua=0}
+ avantEtat=e;
+ const veut=e==='parle'?'v-salma':e==='ecoute'?'s-ecoute':e==='reflexion'?'s-reflexion':now<desaccordJusqua?'s-desaccord':'s-repos';
+ const actif=$(veut);
+ if(veut!==poseSalma){poseSalma=veut;actif.currentTime=0;for(const v of s.querySelectorAll('video')){v.classList.toggle('actif',v===actif);if(v!==actif)setTimeout(()=>{if(!v.classList.contains('actif'))v.pause()},500)}}
+ if(actif.paused&&!actif.ended)actif.play().catch(()=>{})},200);
 afficher();
 </script></body></html>
