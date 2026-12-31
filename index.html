@@ -100,17 +100,17 @@ async function salon(q){
  retenir(q,JSON.stringify(repliques));
  for(const x of repliques){montrer(x.qui);const attendu=tour+1;await dire(x.texte);if(tour!==attendu)return;await fin();if(tour!==attendu||agent!=='salon')return}
 }
-let audio=new Audio(),tour=0,quota=false;
+let audio=new Audio(),tour=0,quota=0;
 function taire(){tour++;audio.pause();window.speechSynthesis?.cancel()}
-async function dire(t){$('rep').textContent=t;taire();const n=tour,poser=installer;installer=false;if(voixDe!=='fidelis'||['tom','gilles'].includes($('voix').value))return tom(t,n,poser);const u=$('url').value.trim().replace(/\/+$/,''),voix=$('voix').value;
- if(!quota&&voix&&u&&$('code').value){try{
+async function dire(t){$('rep').textContent=t;taire();const n=tour,poser=installer;installer=false;if(voixDe==='fidelis'&&['tom','gilles'].includes($('voix').value))return tom(t,n,poser);const u=$('url').value.trim().replace(/\/+$/,''),voix=voixDe==='amara'?'Achernar':voixDe==='zuri'?'Kore':$('voix').value;
+ if(Date.now()>quota&&voix&&u&&$('code').value){try{
   const r=await fetch(u+'/voix',{method:'POST',headers:{'content-type':'application/json','x-code':$('code').value},body:JSON.stringify({texte:t,voix})});
   if(!r.ok)throw new Error('erreur '+r.status);
   const d=await r.json();const son=(d.steps||[]).flatMap(s=>s.content||[]).filter(c=>c.type==='audio').pop();
   if(!son)throw new Error('aucun son reçu');
   if(n!==tour)return;audio.src='data:audio/wav;base64,'+son.data;await audio.play();return
- }catch(e){if(n!==tour)return;if(e.message.includes('429'))quota=true;note('Voix en ligne indisponible : '+e.message)}}
- if(voix)return tom(t,n,false);telephone(t)}
+ }catch(e){if(n!==tour)return;if(e.message.includes('429'))quota=Date.now()+60000;note('Voix en ligne indisponible : '+e.message)}}
+ if(voix)return tom(t,n,poser);telephone(t)}
 let moteur=null;
 async function tom(t,n,installer){
  try{
